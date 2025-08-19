@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>insightLoop - E-commerce Analytics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F9FAFB;
+            color: #111827;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Styles */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-bottom: 1px solid #E5E7EB;
+            z-index: 1000;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 20px;
+            color: #2563EB;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2563EB, #10B981);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-menu:hover {
+            background: #F3F4F6;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2563EB, #10B981);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            bottom: 0;
+            width: 240px;
+            background: white;
+            border-right: 1px solid #E5E7EB;
+            padding: 24px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav {
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: #6B7280;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #EFF6FF;
+            color: #2563EB;
+        }
+
+        .nav-item.active {
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 64px;
+            padding: 24px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Page Headers */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .page-subtitle {
+            color: #6B7280;
+            font-size: 16px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E5E7EB;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .kpi-label {
+            color: #6B7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .kpi-change.positive {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+
+        .kpi-change.negative {
+            background: #FEF2F2;
+            color: #EF4444;
+        }
+
+        /* Customer List */
+        .customer-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .customer-item:last-child {
+            border-bottom: none;
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 2px;
+        }
+
+        .customer-email {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .customer-spend {
+            font-weight: 600;
+            color: #10B981;
+        }
+
+        /* Segments */
+        .segment-card {
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .segment-card:hover {
+            border-color: #2563EB;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .segment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .segment-name {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .segment-size {
+            background: #F3F4F6;
+            color: #6B7280;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .segment-metrics {
+            display: flex;
+            gap: 24px;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: #111827;
+            font-size: 18px;
+        }
+
+        .metric-label {
+            color: #6B7280;
+            font-size: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #2563EB;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1D4ED8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #F3F4F6;
+            color: #374151;
+            border: 1px solid #D1D5DB;
+        }
+
+        .btn-secondary:hover {
+            background: #E5E7EB;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 24px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 48px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #6B7280;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .divider {
+            margin: 24px 0;
+            text-align: center;
+            position: relative;
+            color: #6B7280;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #E5E7EB;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 16px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-warning {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #F59E0B;
+        }
+
+        .alert-info {
+            background: #DBEAFE;
+            color: #1E40AF;
+            border: 1px solid #2563EB;
+        }
+
+        /* Charts placeholder */
+        .chart-placeholder {
+            height: 200px;
+            background: #F9FAFB;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6B7280;
+            border: 2px dashed #D1D5DB;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-4, .grid-3, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <div class="logo-icon">∞</div>
+                        <span class="logo">insightLoop</span>
+                    </div>
+                    <h1 class="login-title">Welcome back</h1>
+                    <p class="login-subtitle">Sign in to your dashboard</p>
+                    
+                    <!-- Demo Instructions -->
+                    <div style="background: #EFF6FF; border: 1px solid #2563EB; border-radius: 8px; padding: 12px; margin: 16px 0; text-align: left;">
+                        <div style="font-weight: 600; color: #2563EB; font-size: 14px; margin-bottom: 4px;">🎮 Demo Mode</div>
+                        <div style="font-size: 13px; color: #1E40AF; line-height: 1.4;">
+                            <strong>Email:</strong> demo@mystore.com<br>
+                            <strong>Password:</strong> demo123<br>
+                            <em>Or click "Continue with Google" to skip</em>
+                        </div>
+                    </div>
+                </div>
+                
+                <form onsubmit="showDashboard(); return false;">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" placeholder="demo@mystore.com" value="demo@mystore.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" placeholder="demo123" value="demo123" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Sign In to Dashboard
+                    </button>
+                </form>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <button class="btn btn-secondary" style="width: 100%;" onclick="showDashboard()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Continue with Google
+                </button>
+                
+                <p style="text-align: center; margin-top: 24px; color: #6B7280; font-size: 14px;">
+                    Don't have an account? <a href="#" style="color: #2563EB; text-decoration: none; font-weight: 500;">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div id="dashboard-layout" class="page">
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="logo">
+                <div class="logo-icon">∞</div>
+                insightLoop
+            </div>
+            <div class="nav-right">
+                <button id="tour-btn" class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; margin-right: 16px;" onclick="startTour()">
+                    📋 Quick Tour
+                </button>
+                <div style="padding: 8px 12px; background: #FEF3C7; border-radius: 6px; font-size: 12px; font-weight: 500; color: #92400E;">
+                    14-day trial
+                </div>
+                <div class="user-menu">
+                    <div class="avatar">SM</div>
+                    <span style="font-weight: 500;">Sarah Miller</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="showPage('dashboard')">
+                    <div class="nav-icon">📊</div>
+                    Dashboard
+                </div>
+                <div class="nav-item" onclick="showPage('customers')">
+                    <div class="nav-icon">👥</div>
+                    Customers
+                </div>
+                <div class="nav-item" onclick="showPage('products')">
+                    <div class="nav-icon">📦</div>
+                    Products
+                </div>
+                <div class="nav-item" onclick="showPage('playbook')">
+                    <div class="nav-icon">🎯</div>
+                    Playbook
+                </div>
+                <div class="nav-item" onclick="showPage('alerts')">
+                    <div class="nav-icon">🔔</div>
+                    Alerts
+                    <span style="background: #F59E0B; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: auto;">3</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <!-- Welcome Banner for New Users -->
+                <div id="welcome-banner" style="background: linear-gradient(135deg, #2563EB, #10B981); color: white; padding: 24px; border-radius: 12px; margin-bottom: 24px; position: relative; overflow: hidden;">
+                    <div style="position: relative; z-index: 1;">
+                        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">👋 Welcome to insightLoop, Sarah!</h2>
+                        <p style="font-size: 16px; margin-bottom: 16px; opacity: 0.9;">Your e-commerce data has been analyzed. Here are your key insights to drive growth.</p>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="btn" onclick="startTour()" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                🚀 Take Quick Tour
+                            </button>
+                            <button class="btn" onclick="hideWelcome()" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3);">
+                                Skip to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; z-index: 0;"></div>
+                </div>
+
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Your e-commerce insights at a glance</p>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid-4">
+                    <div class="card kpi-card">
+                        <div class="kpi-value">$47,293</div>
+                        <div class="kpi-label">Total Revenue</div>
+                        <div class="kpi-change positive">↗ +12.5%</div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-value">1,429</div>
+                        <div class="kpi-label">Total Orders</div>
+                        <div class="kpi-change positive">↗ +8.2%</div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-value">$33.09</div>
+                        <div class="kpi-label">Average Order Value</div>
+                        <div class="kpi-change positive">↗ +3.8%</div>
+                    </div>
+                    <div class="card kpi-card">
+                        <div class="kpi-value">68%</div>
+                        <div class="kpi-label">Retention Rate</div>
+                        <div class="kpi-change negative">↘ -2.1%</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Top Spenders -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Spenders (30 days)</h3>
+                        </div>
+                        <div class="customer-item">
+                            <div class="avatar">JD</div>
+                            <div class="customer-info">
+                                <div class="customer-name">Jennifer Davis</div>
+                                <div class="customer-email">jennifer@example.com</div>
+                            </div>
+                            <div class="customer-spend">$2,847</div>
+                        </div>
+                        <div class="customer-item">
+                            <div class="avatar">MJ</div>
+                            <div class="customer-info">
+                                <div class="customer-name">Michael Johnson</div>
+                                <div class="customer-email">michael@example.com</div>
+                            </div>
+                            <div class="customer-spend">$2,193</div>
+                        </div>
+                        <div class="customer-item">
+                            <div class="avatar">EW</div>
+                            <div class="customer-info">
+                                <div class="customer-name">Emily Wilson</div>
+                                <div class="customer-email">emily@example.com</div>
+                            </div>
+                            <div class="customer-spend">$1,875</div>
+                        </div>
+                        <div class="customer-item">
+                            <div class="avatar">RS</div>
+                            <div class="customer-info">
+                                <div class="customer-name">Robert Smith</div>
+                                <div class="customer-email">robert@example.com</div>
+                            </div>
+                            <div class="customer-spend">$1,642</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Insights</h3>
+                        </div>
+                        <div class="alert alert-info">
+                            <span>💡</span>
+                            <div>
+                                <strong>Cross-sell opportunity:</strong> Customers who buy "Wireless Headphones" also purchase "Phone Cases" 73% of the time.
+                            </div>
+                        </div>
+                        <div class="alert alert-warning">
+                            <span>⚠️</span>
+                            <div>
+                                <strong>Churn risk:</strong> 23 VIP customers haven't purchased in 45+ days.
+                            </div>
+                        </div>
+                        <div class="alert alert-info">
+                            <span>🚀</span>
+                            <div>
+                                <strong>Growth trend:</strong> First-time buyers increased 34% this month.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Revenue Trend (Last 30 days)</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        📈 Revenue chart visualization would appear here
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Page -->
+            <div id="customers" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Customer Segmentation</h1>
+                    <p class="page-subtitle">Understand your customers better with behavioral segments</p>
+                </div>
+
+                <div class="segment-card">
+                    <div class="segment-header">
+                        <div class="segment-name">🌟 VIP Customers</div>
+                        <div class="segment-size">247 customers</div>
+                    </div>
+                    <div class="segment-metrics">
+                        <div class="metric">
+                            <div class="metric-value">$387</div>
+                            <div class="metric-label">Avg Spend</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">4.2x</div>
+                            <div class="metric-label">Purchase Freq</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">Low</div>
+                            <div class="metric-label">Churn Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="segment-card">
+                    <div class="segment-header">
+                        <div class="segment-name">✨ First-time Buyers</div>
+                        <div class="segment-size">1,293 customers</div>
+                    </div>
+                    <div class="segment-metrics">
+                        <div class="metric">
+                            <div class="metric-value">$43</div>
+                            <div class="metric-label">Avg Spend</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">1.0x</div>
+                            <div class="metric-label">Purchase Freq</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">High</div>
+                            <div class="metric-label">Conversion Potential</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="segment-card">
+                    <div class="segment-header">
+                        <div class="segment-name">💸 Bargain Hunters</div>
+                        <div class="segment-size">892 customers</div>
+                    </div>
+                    <div class="segment-metrics">
+                        <div class="metric">
+                            <div class="metric-value">$28</div>
+                            <div class="metric-label">Avg Spend</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">2.1x</div>
+                            <div class="metric-label">Purchase Freq</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">Medium</div>
+                            <div class="metric-label">Churn Risk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="segment-card">
+                    <div class="segment-header">
+                        <div class="segment-name">😴 At-Risk Customers</div>
+                        <div class="segment-size">156 customers</div>
+                    </div>
+                    <div class="segment-metrics">
+                        <div class="metric">
+                            <div class="metric-value">$189</div>
+                            <div class="metric-label">Avg LTV</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">67 days</div>
+                            <div class="metric-label">Last Purchase</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">High</div>
+                            <div class="metric-label">Churn Risk</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div id="products" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Product Insights</h1>
+                    <p class="page-subtitle">Discover what drives your sales and optimize your inventory</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Frequently Bought Together</h3>
+                        </div>
+                        <div style="padding: 16px; background: #F9FAFB; border-radius: 8px; margin-bottom: 12px;">
+                            <strong>Wireless Headphones</strong> + <strong>Phone Case</strong>
+                            <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">
+                                Bought together 73% of the time • $47 avg bundle value
+                            </div>
+                        </div>
+                        <div style="padding: 16px; background: #F9FAFB; border-radius: 8px; margin-bottom: 12px;">
+                            <strong>Laptop Stand</strong> + <strong>Wireless Mouse</strong>
+                            <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">
+                                Bought together 68% of the time • $89 avg bundle value
+                            </div>
+                        </div>
+                        <div style="padding: 16px; background: #F9FAFB; border-radius: 8px;">
+                            <strong>Coffee Mug</strong> + <strong>Desk Organizer</strong>
+                            <div style="font-size: 12px; color: #6B7280; margin-top: 4px;">
+                                Bought together 54% of the time • $32 avg bundle value
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Performing Products</h3>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F3F4F6;">
+                            <div>
+                                <div style="font-weight: 600;">Wireless Headphones Pro</div>
+                                <div style="font-size: 12px; color: #6B7280;">143 units sold</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F3F4F6;">
+                            <div>
+                                <div style="font-weight: 600;">Premium Phone Case</div>
+                                <div style="font-size: 12px; color: #6B7280;">SKU: PC-PREM-005</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 600; color: #10B981;">$6,234</div>
+                                <div style="font-size: 12px; color: #6B7280;">267 units sold</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                            <div>
+                                <div style="font-weight: 600;">Ergonomic Laptop Stand</div>
+                                <div style="font-size: 12px; color: #6B7280;">SKU: LS-ERG-003</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 600; color: #10B981;">$5,892</div>
+                                <div style="font-size: 12px; color: #6B7280;">87 units sold</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recommendation Engine</h3>
+                    </div>
+                    <div class="alert alert-info">
+                        <span>🎯</span>
+                        <div>
+                            <strong>Upsell Opportunity:</strong> Recommend "Wireless Charging Pad" to customers who bought "Wireless Headphones" - 43% conversion rate expected.
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <span>💡</span>
+                        <div>
+                            <strong>Bundle Suggestion:</strong> Create "Work From Home Starter Pack" with Laptop Stand + Wireless Mouse + Coffee Mug for $120 (18% margin increase).
+                        </div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <button class="btn btn-primary">Create Bundle Campaign</button>
+                        <button class="btn btn-secondary" style="margin-left: 12px;">Export Recommendations</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Low-Performing Products</h3>
+                    </div>
+                    <div style="background: #FEF2F2; padding: 16px; border-radius: 8px; border: 1px solid #FCA5A5; margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600; color: #DC2626;">Bluetooth Speaker Mini</div>
+                                <div style="font-size: 12px; color: #7F1D1D;">Only 3 units sold in 30 days</div>
+                            </div>
+                            <div style="color: #DC2626; font-weight: 600;">-67% vs target</div>
+                        </div>
+                    </div>
+                    <div style="background: #FEF2F2; padding: 16px; border-radius: 8px; border: 1px solid #FCA5A5;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600; color: #DC2626;">Desk Lamp LED</div>
+                                <div style="font-size: 12px; color: #7F1D1D;">Only 7 units sold in 30 days</div>
+                            </div>
+                            <div style="color: #DC2626; font-weight: 600;">-54% vs target</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playbook Page -->
+            <div id="playbook" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Personalization Playbook</h1>
+                    <p class="page-subtitle">AI-powered action items to boost revenue and retention</p>
+                </div>
+
+                <div class="card" style="border-left: 4px solid #10B981; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: between; align-items: flex-start; margin-bottom: 16px;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="background: #10B981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">HIGH IMPACT</span>
+                                <span>🌟 VIP Loyalty Campaign</span>
+                            </div>
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Offer exclusive early access to VIP customers</h3>
+                            <p style="color: #6B7280; margin-bottom: 12px;">247 VIP customers haven't received personalized offers in 30 days. Expected revenue impact: +$18,500</p>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary">Create Campaign</button>
+                                <button class="btn btn-secondary">Preview</button>
+                            </div>
+                        </div>
+                        <div style="text-align: right; min-width: 100px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #10B981;">+$18.5K</div>
+                            <div style="font-size: 12px; color: #6B7280;">Est. Revenue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-left: 4px solid #F59E0B; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: between; align-items: flex-start; margin-bottom: 16px;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="background: #F59E0B; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">MEDIUM IMPACT</span>
+                                <span>✨ First-time Buyer Welcome Series</span>
+                            </div>
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Send personalized product recommendations to new customers</h3>
+                            <p style="color: #6B7280; margin-bottom: 12px;">1,293 first-time buyers from last 30 days. Focus on converting to repeat purchases.</p>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary">Create Campaign</button>
+                                <button class="btn btn-secondary">Preview</button>
+                            </div>
+                        </div>
+                        <div style="text-align: right; min-width: 100px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #F59E0B;">+$12.7K</div>
+                            <div style="font-size: 12px; color: #6B7280;">Est. Revenue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-left: 4px solid #EF4444; margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: between; align-items: flex-start; margin-bottom: 16px;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="background: #EF4444; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">URGENT</span>
+                                <span>😴 Win-Back Campaign</span>
+                            </div>
+                            <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Re-engage at-risk customers with special offers</h3>
+                            <p style="color: #6B7280; margin-bottom: 12px;">156 customers haven't purchased in 45+ days. Average LTV: $189. Risk of permanent churn.</p>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary">Create Campaign</button>
+                                <button class="btn btn-secondary">Preview</button>
+                            </div>
+                        </div>
+                        <div style="text-align: right; min-width: 100px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #EF4444;">$29.5K</div>
+                            <div style="font-size: 12px; color: #6B7280;">At Risk LTV</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Actions</h3>
+                        </div>
+                        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+                            📧 Export Email Lists
+                        </button>
+                        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+                            🛍️ Sync with Shopify
+                        </button>
+                        <button class="btn btn-secondary" style="width: 100%;">
+                            📊 Generate Custom Report
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Campaign Performance</h3>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                                <span style="font-weight: 500;">VIP Holiday Campaign</span>
+                                <span style="font-weight: 600; color: #10B981;">+23% CTR</span>
+                            </div>
+                            <div style="width: 100%; background: #F3F4F6; border-radius: 4px; height: 6px;">
+                                <div style="width: 78%; background: #10B981; height: 100%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                                <span style="font-weight: 500;">Back to School Bundle</span>
+                                <span style="font-weight: 600; color: #F59E0B;">+12% CTR</span>
+                            </div>
+                            <div style="width: 100%; background: #F3F4F6; border-radius: 4px; height: 6px;">
+                                <div style="width: 45%; background: #F59E0B; height: 100%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                                <span style="font-weight: 500;">Summer Sale Blast</span>
+                                <span style="font-weight: 600; color: #6B7280;">+8% CTR</span>
+                            </div>
+                            <div style="width: 100%; background: #F3F4F6; border-radius: 4px; height: 6px;">
+                                <div style="width: 32%; background: #6B7280; height: 100%; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Page -->
+            <div id="alerts" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Alerts & Notifications</h1>
+                    <p class="page-subtitle">Stay on top of important changes in your business</p>
+                </div>
+
+                <div class="alert alert-warning" style="margin-bottom: 16px;">
+                    <span>⚠️</span>
+                    <div>
+                        <strong>High Priority:</strong> Your VIP segment (247 customers) hasn't purchased in 30 days on average. Consider launching a win-back campaign.
+                        <div style="margin-top: 8px;">
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">Create Campaign</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; margin-left: 8px;">Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="margin-bottom: 16px;">
+                    <span>📈</span>
+                    <div>
+                        <strong>Growth Opportunity:</strong> Bundle "Wireless Headphones + Phone Case" is trending up. 73% of headphone buyers also purchase cases.
+                        <div style="margin-top: 8px;">
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">Create Bundle</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; margin-left: 8px;">Learn More</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning" style="margin-bottom: 24px;">
+                    <span>📉</span>
+                    <div>
+                        <strong>Inventory Alert:</strong> "Bluetooth Speaker Mini" has low sales velocity (3 units in 30 days). Consider promotional pricing.
+                        <div style="margin-top: 8px;">
+                            <button class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">Create Sale</button>
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px; margin-left: 8px;">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Alert History</h3>
+                    </div>
+                    <div style="padding: 12px 0; border-bottom: 1px solid #F3F4F6;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-weight: 500;">First-time buyer spike detected</span>
+                            <span style="font-size: 12px; color: #6B7280;">2 hours ago</span>
+                        </div>
+                        <p style="font-size: 14px; color: #6B7280;">34% increase in new customer acquisitions this week</p>
+                    </div>
+                    <div style="padding: 12px 0; border-bottom: 1px solid #F3F4F6;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-weight: 500;">AOV increased significantly</span>
+                            <span style="font-size: 12px; color: #6B7280;">1 day ago</span>
+                        </div>
+                        <p style="font-size: 14px; color: #6B7280;">Average order value up 12.5% compared to last month</p>
+                    </div>
+                    <div style="padding: 12px 0; border-bottom: 1px solid #F3F4F6;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-weight: 500;">High-value customer returned</span>
+                            <span style="font-size: 12px; color: #6B7280;">3 days ago</span>
+                        </div>
+                        <p style="font-size: 14px; color: #6B7280;">Jennifer Davis (LTV: $2,847) made another purchase</p>
+                    </div>
+                    <div style="padding: 12px 0;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-weight: 500;">Seasonal trend identified</span>
+                            <span style="font-size: 12px; color: #6B7280;">1 week ago</span>
+                        </div>
+                        <p style="font-size: 14px; color: #6B7280;">Back-to-school products showing increased demand</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showDashboard() {
+            document.getElementById('login-page').classList.remove('active');
+            document.getElementById('dashboard-layout').classList.add('active');
+            
+            // Show a brief loading simulation
+            setTimeout(() => {
+                // Auto-start tour for first time users
+                setTimeout(() => {
+                    if (document.getElementById('welcome-banner')) {
+                        document.getElementById('welcome-banner').scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 500);
+            }, 200);
+        }
+
+        function hideWelcome() {
+            document.getElementById('welcome-banner').style.display = 'none';
+        }
+
+        function startTour() {
+            hideWelcome();
+            
+            // Simple tour simulation
+            const tourSteps = [
+                { element: '.grid-4', message: "📊 These KPIs show your store's health at a glance", page: 'dashboard' },
+                { element: '.customer-item', message: "🌟 Your top spending customers - perfect for VIP campaigns", page: 'dashboard' },
+                { element: '.nav-item[onclick=\"showPage(\'customers\')\"]', message: "👥 Click here to see customer segments", page: null },
+                { element: '.nav-item[onclick=\"showPage(\'playbook\')\"]', message: "🎯 The Playbook gives you AI-powered action items", page: null }
+            ];
+            
+            let currentStep = 0;
+            
+            function showTourStep() {
+                if (currentStep >= tourSteps.length) return;
+                
+                const step = tourSteps[currentStep];
+                
+                // Switch page if needed
+                if (step.page) {
+                    showPage(step.page);
+                }
+                
+                // Create tour tooltip
+                const tooltip = document.createElement('div');
+                tooltip.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: #111827;
+                    color: white;
+                    padding: 16px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    z-index: 10000;
+                    max-width: 300px;
+                    text-align: center;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+                `;
+                tooltip.innerHTML = `
+                    ${step.message}
+                    <div style="margin-top: 12px;">
+                        <button onclick="nextTourStep()" style="background: #2563EB; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                            ${currentStep === tourSteps.length - 1 ? 'Finish Tour' : 'Next'}
+                        </button>
+                        <button onclick="endTour()" style="background: transparent; color: #9CA3AF; border: 1px solid #374151; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: 8px;">
+                            Skip Tour
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(tooltip);
+                window.currentTooltip = tooltip;
+                
+                // Highlight element if it exists
+                const targetElement = document.querySelector(step.element);
+                if (targetElement) {
+                    targetElement.style.outline = '3px solid #2563EB';
+                    targetElement.style.outlineOffset = '2px';
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    window.highlightedElement = targetElement;
+                }
+            }
+            
+            window.nextTourStep = function() {
+                if (window.highlightedElement) {
+                    window.highlightedElement.style.outline = 'none';
+                }
+                if (window.currentTooltip) {
+                    window.currentTooltip.remove();
+                }
+                currentStep++;
+                if (currentStep < tourSteps.length) {
+                    setTimeout(showTourStep, 300);
+                } else {
+                    endTour();
+                }
+            };
+            
+            window.endTour = function() {
+                if (window.highlightedElement) {
+                    window.highlightedElement.style.outline = 'none';
+                }
+                if (window.currentTooltip) {
+                    window.currentTooltip.remove();
+                }
+            };
+            
+            showTourStep();
+        }
+
+        function showPage(pageId) {
+            // Remove active class from all pages
+            document.querySelectorAll('.main-content .page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Add active class to the corresponding nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.onclick && item.onclick.toString().includes(`'${pageId}'`)) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // Add some interactive hover effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Segment cards hover effect
+            document.querySelectorAll('.segment-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 8px 25px rgba(37, 99, 235, 0.15)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // KPI cards animation
+            document.querySelectorAll('.kpi-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html> 12px; color: #6B7280;">SKU: WH-PRO-001</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 600; color: #10B981;">$8,947</div>
+                                <div style="font-size:
